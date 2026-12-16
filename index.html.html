@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Christmas Thief 聖誕小偷抽籤賀卡</title>
+<style>
+  :root {
+    --bg-dark: #2b0f12;
+    --card-red: #8e1e20;
+    --cream: #f7efe6;
+    --brown: #4e3424;
+    --gold: #e6b85c;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at top, #4a1518 0%, var(--bg-dark) 100%);
+    font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    color: var(--cream);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    overflow-x: hidden;
+  }
+
+  .hud {
+    text-align: center;
+    margin-bottom: 12px;
+    min-height: 62px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .hud-title {
+    font-size: 1.12rem;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    color: #fff6eb;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    cursor: pointer;
+  }
+
+  .hud-sub {
+    font-size: 0.88rem;
+    color: #f3d5c8;
+    margin-top: 4px;
+  }
+
+  .stats-bar {
+    display: inline-flex;
+    gap: 14px;
+    background: rgba(0, 0, 0, 0.35);
+    padding: 5px 16px;
+    border-radius: 999px;
+    margin: 6px auto 0;
+    font-size: 0.92rem;
+    font-weight: 600;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+
+  .stats-bar span strong {
+    color: var(--gold);
+    font-size: 1.08rem;
+  }
+
+  .scene {
+    width: min(90vw, 375px);
+    aspect-ratio: 3 / 4.35;
+    perspective: 1200px;
+    position: relative;
+  }
+
+  .card {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.85s cubic-bezier(0.34, 1.35, 0.64, 1);
+  }
+
+  .card.is-flipped {
+    transform: rotateY(180deg);
+  }
+
+  .face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), 0 0 0 2px rgba(255,255,255,0.12);
+    background-color: var(--card-red);
+  }
+
+  .face img.art-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    display: block;
+  }
+
+  .back {
+    transform: rotateY(180deg);
+  }
+
+  .front-overlay {
+    position: absolute;
+    inset: 0;
+    cursor: pointer;
+    user-select: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    padding-bottom: 16px;
+  }
+
+  .tap-hint {
+    background: rgba(43, 15, 18, 0.84);
+    color: #fff;
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    animation: pulse 1.4s infinite;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+  }
+
+  .shake {
+    animation: shakeAnim 0.2s ease-in-out;
+  }
+
+  @keyframes shakeAnim {
+    0% { transform: translate(0, 0) rotate(0deg); }
+    25% { transform: translate(-5px, 3px) rotate(-1.5deg); }
+    50% { transform: translate(5px, -3px) rotate(1.5deg); }
+    75% { transform: translate(-3px, -2px) rotate(-0.8deg); }
+    100% { transform: translate(0, 0) rotate(0deg); }
+  }
+
+  .tag-badge {
+    position: absolute;
+    top: 15.8%;
+    left: 6.5%;
+    width: 40%;
+    height: 12.5%;
+    transform: rotate(-16deg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #fff8f0;
+    padding: 2px 6px;
+    pointer-events: none;
+  }
+
+  .tag-title {
+    font-size: 0.8rem;
+    font-weight: 800;
+    line-height: 1.2;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    word-break: keep-all;
+  }
+
+  .bag-content {
+    position: absolute;
+    top: 32.5%;
+    left: 9.5%;
+    width: 75%;
+    height: 52%;
+    display: flex;
+    flex-direction: column;
+    color: var(--brown);
+    padding: 6px 10px;
+  }
+
+  .bag-header {
+    text-align: center;
+    flex-shrink: 0;
+    margin-bottom: 6px;
+  }
+
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .fortune-pill {
+    display: inline-block;
+    background: #8e1e20;
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+
+  .gift-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: #f5dfb0;
+    color: #4e3424;
+    border: 1px solid rgba(78, 52, 36, 0.25);
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .from-label {
+    margin-top: 5px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #8e1e20;
+    letter-spacing: 0.5px;
+  }
+
+  .blessing-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 6px 6px 10px;
+    border-top: 1.5px dashed rgba(78, 52, 36, 0.25);
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.62;
+    color: #3a2316;
+    text-align: left;
+    white-space: pre-line;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .blessing-scroll::-webkit-scrollbar {
+    width: 4px;
+  }
+  .blessing-scroll::-webkit-scrollbar-thumb {
+    background: rgba(142, 30, 32, 0.35);
+    border-radius: 4px;
+  }
+
+  .scroll-hint {
+    text-align: center;
+    font-size: 0.68rem;
+    color: #9e7760;
+    padding-top: 3px;
+    flex-shrink: 0;
+  }
+
+  .actions {
+    margin-top: 14px;
+    display: flex;
+    gap: 10px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+  }
+
+  .actions.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  button {
+    border: none;
+    border-radius: 999px;
+    padding: 10px 18px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+  }
+
+  button:active {
+    transform: scale(0.95);
+  }
+
+  .btn-share {
+    background: var(--gold);
+    color: #331908;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(18, 6, 8, 0.72);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 120;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .gift-modal {
+    width: min(88vw, 330px);
+    background: var(--cream);
+    color: var(--brown);
+    border-radius: 22px;
+    padding: 24px 20px 20px;
+    text-align: center;
+    box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55);
+    border: 3px solid var(--card-red);
+    animation: popIn 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes popIn {
+    0% { opacity: 0; transform: scale(0.72) translateY(14px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .gift-tag {
+    display: inline-block;
+    background: var(--card-red);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 3px 12px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+
+  .gift-emoji {
+    font-size: 3.1rem;
+    line-height: 1.1;
+    margin: 4px 0 8px;
+  }
+
+  .gift-name {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #2b0f12;
+    margin-bottom: 6px;
+  }
+
+  .gift-note {
+    font-size: 0.85rem;
+    color: #7c5640;
+    line-height: 1.5;
+    margin-bottom: 18px;
+  }
+
+  .modal-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .btn-close-gift {
+    background: var(--card-red);
+    color: #fff;
+  }
+
+  .particle {
+    position: fixed;
+    pointer-events: none;
+    font-size: 1.3rem;
+    animation: floatUp 0.75s ease-out forwards;
+    z-index: 99;
+  }
+
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translate(-50%, -50%) scale(0.7); }
+    100% { opacity: 0; transform: translate(-50%, -140%) scale(1.3); }
+  }
+</style>
+</head>
+<body>
+
+  <div class="hud">
+    <div class="hud-title" id="hudTitle">🎄 聖誕小偷出沒中！</div>
+    <div class="hud-sub" id="hudSub">點擊卡片攔截他，每人只有一次機會！</div>
+    <div class="stats-bar" id="statsBar" style="display:none;">
+      <span>剩餘：<strong id="timeLeft">3.5</strong>s</span>
+      <span>攔截：<strong id="tapCount">0</strong> 下</span>
+    </div>
+  </div>
+
+  <div class="scene" id="scene">
+    <div class="card" id="card">
+      <div class="face front" id="frontFace">
+        <img class="art-img" src="front.jpg" alt="Christmas Thief" />
+        <div class="front-overlay" id="tapArea">
+          <div class="tap-hint" id="tapHint">👆 點擊小偷開始 3.5 秒攔截</div>
+        </div>
+      </div>
+
+      <div class="face back" id="backFace">
+        <img class="art-img" src="back.png" alt="禮物袋與紅吊牌" />
+
+        <div class="tag-badge">
+          <span class="tag-title" id="tagTitle">無魚蝦也好</span>
+        </div>
+
+        <div class="bag-content">
+          <div class="bag-header">
+            <div class="pill-row">
+              <div class="fortune-pill" id="tapSummary">點擊 1 下</div>
+              <button type="button" class="gift-chip" id="btnReopenGift">🎁 <span id="giftChipText">查看禮物</span></button>
+            </div>
+            <div class="from-label">來自 Huang 的祝福 ✉️</div>
+          </div>
+          <div class="blessing-scroll" id="blessingText"></div>
+          <div class="scroll-hint">↕ 上下滑動閱讀完整信件</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions" id="actions">
+    <button class="btn-share" id="btnCopy">📋 複製結果傳給 Huang</button>
+  </div>
+
+  <div class="modal-backdrop" id="giftModal" role="dialog" aria-modal="true">
+    <div class="gift-modal">
+      <div class="gift-tag">已鎖定你的唯一禮物</div>
+      <div class="gift-emoji" id="giftEmoji">🎁</div>
+      <div class="gift-name" id="giftName">空氣抱抱</div>
+      <div class="gift-note" id="giftNote">零熱量、不佔空間。</div>
+      <div class="modal-actions">
+        <button type="button" class="btn-close-gift" id="btnAcceptGift">收下禮物，看 Huang 的信</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const DURATION = 3.5;
+  const STORAGE_KEY = "huang_xmas_thief_played_v1";
+
+  const GIFTS = [
+    { name: "空氣抱抱", emoji: "🤗", note: "零熱量、不佔空間，冷的時候就當作我在旁邊。" },
+    { name: "假裝請客券", emoji: "🧾", note: "結帳時在心裡默念「Huang 請客」即可生效。" },
+    { name: "免死金牌", emoji: "🏅", note: "關鍵時刻擋一次尷尬，但不能拿來擋老闆。" },
+    { name: "小偷留下的半顆烤棉花糖", emoji: "🍡", note: "外焦內軟，另一半已經被小偷順手吃掉了。" },
+    { name: "小偷的內褲", emoji: "🩲", note: "據說是逃跑時不小心掉出來的，建議先不要問來源。" },
+    { name: "睡過頭豁免卡", emoji: "🛌", note: "今天鬧鐘沒響不算你的錯，先躺平五分鐘再說。" },
+    { name: "遲到豁免卡", emoji: "🏃", note: "特別保留給我知道很需要的那位，路上小心就好。" },
+    { name: "失蹤星人現身券", emoji: "🛸", note: "憑券可召喚 Huang 下線一次，回覆速度視訊號而定。" },
+    { name: "入室搶劫免責聲明", emoji: "📜", note: "想來家裡蹭飯或拆零食時，這張紙自動幫你背書。" },
+    { name: "明年吃飯優先預約權", emoji: "🍽️", note: "等有空一定要排進名單，先留個位置給你。" },
+    { name: "小偷的眼淚", emoji: "💧", note: "含鹽量偏高，但保證是純手工哭出來的。" }
+  ];
+
+  const OUTCOMES = [
+    {
+      min: 1,
+      max: 2,
+      headline: "看來你沒抓到小偷 但你搶到了他的禮物",
+      tag: "無魚蝦也好",
+      message: `看來你沒有認真玩我做的遊戲：)
+沒關係，你只是累累。這代表你需要好好的休息
+趁著聖誕節給自己一個假期 ( 我也好想放假 )
+不知道我們多久沒見了，畢竟我是失蹤星人...
+需要入室搶劫般的你:))
+送你一句話：
+事情是做不完的、身體是要顧的
+而我是在這裡的
+新的一年給你送上我誠摯的祝福
+我依然希望我所有的朋友們都可以身體健康 萬事如意
+這個卡片沒有任何預言的意味
+不管你打開後有沒有做都沒有關係，這只是一份來自遠方的祝福`
+    },
+    {
+      min: 3,
+      max: 4,
+      headline: "你一把搶下了他的禮物",
+      tag: "捍衛自己的野心家",
+      message: `很好:))看來你很認真在玩遊戲
+人生就是需要一股衝勁，無論你遇到了甚麼問題
+看你強悍的架式...你一定都可以解決的
+人生在世，就要來點刺激的:))
+你已經成功進展到新階段的你了！可以嘗試點其他的囉
+不知道我們多久沒見面了..( 這有一部份可能需要怪我 )
+歡迎你有事無事隨時call me 讓我們去試試看不一樣的東東
+新的一年給你送上我誠摯的祝福
+我依然希望我所有的朋友們都可以身體健康 萬事如意
+這個卡片沒有任何預言的意味
+不管你打開後有沒有做都沒有關係，這只是一份來自遠方的祝福`
+    },
+    {
+      min: 5,
+      max: 10,
+      headline: "你惡狠狠的把小偷按在地上",
+      tag: "你敢不敢動！！",
+      message: `厲害了我的親:))
+看來你對世界充滿了好奇與期待
+你是一個能量滿滿 ( 負能量也可以負負得正 )的人
+新的一年開始，你可以為自己立下一份新的目標囉
+不要立太難！！...怠惰會把你拉到深不見底的泥潭
+簡單地給自己一個期許以及一份達成獎勵
+有野心的人從來不怕設定目標，只怕你迷失在路上
+新的一年給你送上我誠摯的祝福
+我依然希望我所有的朋友們都可以身體健康 萬事如意
+這個卡片沒有任何預言的意味
+不管你打開後有沒有做都沒有關係，這只是一份來自遠方的祝福`
+    },
+    {
+      min: 11,
+      max: 9999,
+      headline: "你私藏了小偷的禮物並揍了小偷一頓",
+      tag: "...也是怕了你了...",
+      message: `如果你點按超過10下，那你一定要記得截圖給我
+讓我來看看我的朋友們誰這麼認真玩這個小遊戲:))
+截圖給我不會有任何獎勵
+欸度...獎勵我們約時間吃飯算是獎勵嗎？( 我們一定是很久沒約吃飯了 )
+新的一年給你送上我誠摯的祝福
+我依然希望我所有的朋友們都可以身體健康 萬事如意
+這個卡片沒有任何預言的意味
+不管你打開後有沒有做都沒有關係，這只是一份來自遠方的祝福`
+    }
+  ];
+
+  const emojis = ["🎄", "❄️", "🎁", "✨", "🔔", "🍪"];
+  let state = "idle";
+  let taps = 0;
+  let timer = null;
+  let flipTimeout = null;
+  let savedRecord = null;
+  let titleClicks = 0;
+
+  const card = document.getElementById("card");
+  const scene = document.getElementById("scene");
+  const tapArea = document.getElementById("tapArea");
+  const tapHint = document.getElementById("tapHint");
+  const hudTitle = document.getElementById("hudTitle");
+  const hudSub = document.getElementById("hudSub");
+  const statsBar = document.getElementById("statsBar");
+  const timeLeftEl = document.getElementById("timeLeft");
+  const tapCountEl = document.getElementById("tapCount");
+  const tagTitleEl = document.getElementById("tagTitle");
+  const tapSummaryEl = document.getElementById("tapSummary");
+  const blessingTextEl = document.getElementById("blessingText");
+  const actions = document.getElementById("actions");
+  const btnCopy = document.getElementById("btnCopy");
+
+  const giftModal = document.getElementById("giftModal");
+  const giftEmojiEl = document.getElementById("giftEmoji");
+  const giftNameEl = document.getElementById("giftName");
+  const giftNoteEl = document.getElementById("giftNote");
+  const giftChipTextEl = document.getElementById("giftChipText");
+  const btnReopenGift = document.getElementById("btnReopenGift");
+  const btnAcceptGift = document.getElementById("btnAcceptGift");
+
+  function renderRecord(record, showModal = false) {
+    savedRecord = record;
+    state = "locked";
+    tagTitleEl.textContent = record.tag;
+    tapSummaryEl.textContent = `點擊 ${record.taps} 下`;
+    blessingTextEl.textContent = record.message;
+    blessingTextEl.scrollTop = 0;
+
+    giftEmojiEl.textContent = record.gift.emoji;
+    giftNameEl.textContent = record.gift.name;
+    giftNoteEl.textContent = record.gift.note;
+    giftChipTextEl.textContent = record.gift.name;
+
+    hudTitle.textContent = `🎁 ${record.headline}`;
+    hudSub.textContent = "這支手機已經玩過囉，結果已鎖定不能重來！";
+    tapHint.style.display = "none";
+    statsBar.style.display = "none";
+    card.classList.add("is-flipped");
+    actions.classList.add("show");
+
+    if (showModal) {
+      clearTimeout(flipTimeout);
+      flipTimeout = setTimeout(() => giftModal.classList.add("open"), 650);
+    }
+  }
+
+  // 測試用後門：網址加 ?reset=huang 可清除本機紀錄
+  if (new URLSearchParams(location.search).get("reset") === "huang") {
+    localStorage.removeItem(STORAGE_KEY);
+    history.replaceState(null, "", location.pathname);
+  }
+
+  hudTitle.addEventListener("click", () => {
+    titleClicks++;
+    if (titleClicks >= 7) {
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    }
+  });
+
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      renderRecord(JSON.parse(raw), false);
+    }
+  } catch {}
+
+  function spawnParticle(x, y) {
+    const p = document.createElement("div");
+    p.className = "particle";
+    p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    p.style.left = x + "px";
+    p.style.top = y + "px";
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 750);
+  }
+
+  function triggerShake() {
+    scene.classList.remove("shake");
+    void scene.offsetWidth;
+    scene.classList.add("shake");
+  }
+
+  function finishGame() {
+    state = "locked";
+    clearInterval(timer);
+    timeLeftEl.textContent = "0.0";
+
+    const outcome = OUTCOMES.find(o => taps >= o.min && taps <= o.max) || OUTCOMES[0];
+    const gift = GIFTS[Math.floor(Math.random() * GIFTS.length)];
+
+    const record = {
+      taps,
+      headline: outcome.headline,
+      tag: outcome.tag,
+      message: outcome.message,
+      gift
+    };
+
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(record));
+    } catch {}
+
+    renderRecord(record, true);
+  }
+
+  function startGame(e) {
+    if (state !== "idle") return;
+    state = "playing";
+    taps = 1;
+
+    tapHint.style.display = "none";
+    statsBar.style.display = "inline-flex";
+    hudTitle.textContent = "⚡ 快點擊攔住聖誕小偷！";
+    hudSub.textContent = "只有這一次機會，手速決定禮物！";
+    tapCountEl.textContent = taps;
+    timeLeftEl.textContent = DURATION.toFixed(1);
+
+    triggerShake();
+    spawnParticle(e.clientX || window.innerWidth / 2, e.clientY || window.innerHeight / 2);
+
+    const startTime = performance.now();
+    timer = setInterval(() => {
+      const elapsed = (performance.now() - startTime) / 1000;
+      const left = Math.max(0, DURATION - elapsed);
+      timeLeftEl.textContent = left.toFixed(1);
+      if (left <= 0) {
+        finishGame();
+      }
+    }, 50);
+  }
+
+  tapArea.addEventListener("pointerdown", (e) => {
+    if (state === "idle") {
+      startGame(e);
+    } else if (state === "playing") {
+      taps++;
+      tapCountEl.textContent = taps;
+      triggerShake();
+      spawnParticle(e.clientX, e.clientY);
+    }
+  });
+
+  btnAcceptGift.addEventListener("click", () => {
+    giftModal.classList.remove("open");
+    hudSub.textContent = "往下滑看完 Huang 的祝福；這支手機已鎖定不能重來。";
+  });
+
+  btnReopenGift.addEventListener("click", () => {
+    giftModal.classList.add("open");
+  });
+
+  btnCopy.addEventListener("click", async () => {
+    if (!savedRecord) return;
+    const shareText = `🎄 我在 Huang 的聖誕小偷賀卡點了 ${savedRecord.taps} 下！\n🏷️ 紅色吊牌：【${savedRecord.tag}】\n🎁 抽到禮物：${savedRecord.gift.emoji} ${savedRecord.gift.name}\n💬 結局：${savedRecord.headline}`;
+    try {
+      await navigator.clipboard.writeText(shareText);
+      btnCopy.textContent = "✅ 已複製！快貼給 Huang";
+      setTimeout(() => (btnCopy.textContent = "📋 複製結果傳給 Huang"), 2200);
+    } catch {
+      alert(shareText);
+    }
+  });
+</script>
+</body>
+</html>
